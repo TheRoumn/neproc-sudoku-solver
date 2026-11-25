@@ -1,10 +1,8 @@
-%% Main module of this Project. Returns exports the solve_sudoku/1 and print_sudoku/1,2 predicates for the users.
+%% Main module of the project. Exports the solve_sudoku/1 and print_sudoku/1,2 predicates.
 :- module(sudoku_solver, [ solve_sudoku/1, print_sudoku/1, print_sudoku/2 ]).
 
 % importing user modules
 :- use_module(utils).
-:- use_module(domains).
-:- use_module(problems).
 :- use_module(library(clpfd)).
 
 %% True if N is squared. In other words the square root of N is an Integer.
@@ -13,15 +11,7 @@ is_squared(N) :- Root is sqrt(N), Floor is floor(Root), Floor =:= Root.
 %% Returns the side length of a sudoku subblock. (9x9) -> (3x3) subblock, (16x16) -> (4x4) subblock
 get_subblock_size(N, R) :- Root is sqrt(N), R is floor(Root).
 
-%% Mapping mapping variables to a certain domain. 1..9, odd numbers in range 2..18, ...
-map_vars_to_domain([], _).
-map_vars_to_domain(Vars, Domain) :-
-    is_list(Vars),
-    Vars = [H|T],
-    H ins Domain,
-    map_vars_to_domain(T, Domain).
-
-%% predicate used to chunk (of size N) of lines Lists into subblock based on N.
+%% Splits Lists into groups of N rows and constrains the values in each group (one subblock) to be different.
 
 recursive_take_n(_, []).
 recursive_take_n(N, Lists) :-
@@ -31,8 +21,8 @@ recursive_take_n(N, Lists) :-
     drop(N, Lists, Rest),
     recursive_take_n(N, Rest).
 
-% TODO: find better way to check for empty list of lists. 
-%% Constrains the sudoku so the subblocks as all different numbers.
+%% Constrains every subblock of the sudoku to contain different numbers.
+%% Stops when all columns have been processed, i.e. all rows are empty.
 block_constraint(_, L) :- 
     append(L, Flat),
     length(Flat, 0).
@@ -42,15 +32,14 @@ block_constraint(N, Problem) :-
     maplist(drop(N), Problem, Rests),
     block_constraint(N,Rests).
 
-%% Predicate that applies all the constraint (row, column and subblock should not contain same number more than once) to the Problem given.
+%% Applies all constraints to the given Problem: no row, column or subblock may contain a number more than once.
 solve_sudoku(Problem) :-
     length(Problem, N),
     is_squared(N),                          % <-- sudoku only works with square numbers 4, 9, 16..
     maplist(same_length(Problem), Problem),
     transpose(Problem, Transposed),
     length(Transposed, N),
-    % TODO Map all variables of problem to a certain domain
-    append(Problem, Vars), Vars ins 1..N,   % <-- do mapping with the Vars
+    append(Problem, Vars), Vars ins 1..N,   % <-- every cell is in range 1..N
     maplist(all_distinct, Problem),         % <-- row constraint
     maplist(all_distinct, Transposed),      % <-- column constraint
     get_subblock_size(N, Ss),
