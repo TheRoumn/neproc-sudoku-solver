@@ -127,6 +127,10 @@ A puzzle is a list of rows:
 
 Created in the academic year 2022/2023 for the course [Non-procedural Programming (NPRG005)](https://is.cuni.cz/studium/predmety/index.php?do=predmet&kod=NPRG005) at Charles University.
 
+## AI usage
+
+The original project was written in 2022/2023. In 2026, I used Claude Code (Claude Sonnet 5.5) to review the repository, write this README, correct the documentation and comments, and remove unused code. The solving logic was not changed.
+
 ## License
 
 Released under the [MIT License](LICENSE).
